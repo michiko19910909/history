@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>全国通訳案内士 日本歴史・誤答ドリル</title>
+<style>
+:root{--bg:#f5f7fb;--card:#fff;--ink:#172033;--muted:#697386;--line:#dfe4ec;--accent:#2457d6}
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic",sans-serif;background:var(--bg);color:var(--ink)}
+.wrap{max-width:1120px;margin:auto;padding:20px}.top{background:linear-gradient(135deg,#172a61,#2457d6);color:#fff;border-radius:22px;padding:22px;box-shadow:0 10px 30px #17306a22}
+h1{margin:0 0 8px;font-size:clamp(22px,4vw,34px)}.sub{opacity:.88;font-size:14px;line-height:1.6}
+.controls{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0}button,select{border:1px solid var(--line);background:#fff;border-radius:12px;padding:10px 14px;font-size:15px;cursor:pointer}
+button.primary{background:var(--accent);color:#fff;border-color:var(--accent)}button:disabled{opacity:.45;cursor:not-allowed}
+.grid{display:grid;grid-template-columns:250px 1fr;gap:16px}.side,.card{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:0 4px 18px #13203a0d}
+.side{padding:16px;height:max-content;position:sticky;top:12px}.card{padding:16px;min-width:0}
+.stat{display:flex;justify-content:space-between;border-bottom:1px solid var(--line);padding:9px 0;font-size:14px}.stat:last-child{border:0}
+.badges{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.badge{background:#eef3ff;color:#214fb5;border-radius:999px;padding:6px 10px;font-weight:700;font-size:13px}
+.viewer{background:#eef1f6;border-radius:14px;padding:10px;overflow:auto;height:68vh;border:1px solid var(--line)}
+.viewer img{width:100%;height:auto;display:block;border-radius:8px}.viewer object{width:100%;height:100%;border:0;border-radius:8px;background:#fff}
+.notice{margin:10px 0 0;color:var(--muted);font-size:13px;line-height:1.6}
+.choices{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0}.choice{font-size:18px;font-weight:800;padding:13px}.choice.selected{outline:3px solid #8eabff;background:#eef3ff}
+.answerbox{display:none;margin-top:12px;background:#fff8df;border:1px solid #f0d77d;border-radius:14px;padding:12px}.answerbox.show{display:block}
+.nav{display:flex;justify-content:space-between;gap:10px;margin-top:14px}.progress{height:10px;background:#e9edf4;border-radius:99px;overflow:hidden;margin-top:12px}.bar{height:100%;background:var(--accent);width:0}
+.list{max-height:350px;overflow:auto;margin-top:12px}.list button{width:100%;text-align:left;margin:4px 0;padding:8px 10px;font-size:13px}.list button.active{background:#eef3ff;border-color:#9bb4f5}
+@media(max-width:780px){.grid{grid-template-columns:1fr}.side{position:static}.choices{grid-template-columns:repeat(2,1fr)}.viewer{height:62vh}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<section class="top">
+<h1>全国通訳案内士 日本歴史・誤答ドリル</h1>
+<div class="sub">記録済みの誤答を収録。2019・2020年度は、以前決めた頻出・準頻出対象のみです。全67問。</div>
+<div class="progress"><div id="bar" class="bar"></div></div>
+</section>
+<div class="controls">
+<select id="yearFilter"><option value="all">全年度</option><option>2019</option><option>2020</option><option>2021</option><option>2022</option><option>2023</option><option>2024</option><option>2025</option></select>
+<button id="shuffle">シャッフル</button><button id="reset">履歴リセット</button>
+</div>
+<div class="grid">
+<aside class="side">
+<div class="stat"><span>表示中</span><b id="pos"></b></div>
+<div class="stat"><span>解答済み</span><b id="done">0</b></div>
+<div class="stat"><span>選択</span><b id="picked">未選択</b></div>
+<div class="notice">上部バッジの「解答番号」の問題を解いてください。2025年度のみ、JNTO公式PDFをオンライン表示します。</div>
+<div id="list" class="list"></div>
+</aside>
+<main class="card">
+<div class="badges"><span id="year" class="badge"></span><span id="num" class="badge"></span><span id="page" class="badge"></span></div>
+<div id="viewer" class="viewer"></div>
+<div class="notice">※同じページに複数問が載っています。指定された解答番号を確認してください。</div>
+<div class="choices">
+<button class="choice" data-v="1">①</button><button class="choice" data-v="2">②</button>
+<button class="choice" data-v="3">③</button><button class="choice" data-v="4">④</button>
+</div>
+<button id="reveal" class="primary" disabled>正答を表示</button>
+<div id="answerbox" class="answerbox"></div>
+<div class="nav"><button id="prev">← 前へ</button><button id="next">次へ →</button></div>
+</main>
+</div></div>
+<script>
+const ALL=[{"year": 2019, "number": 1, "page": 126, "clean": "assets/page_001_b70d47d42943.jpg", "answer": "assets/page_002_ab50f4a3e65f.jpg", "kind": "image"}, {"year": 2019, "number": 3, "page": 126, "clean": "assets/page_001_b70d47d42943.jpg", "answer": "assets/page_002_ab50f4a3e65f.jpg", "kind": "image"}, {"year": 2019, "number": 4, "page": 127, "clean": "assets/page_003_ef78461d744c.jpg", "answer": "assets/page_004_aff68d437caf.jpg", "kind": "image"}, {"year": 2019, "number": 8, "page": 128, "clean": "assets/page_005_3591dc03c89f.jpg", "answer": "assets/page_006_af51a078a610.jpg", "kind": "image"}, {"year": 2019, "number": 9, "page": 128, "clean": "assets/page_005_3591dc03c89f.jpg", "answer": "assets/page_006_af51a078a610.jpg", "kind": "image"}, {"year": 2019, "number": 10, "page": 128, "clean": "assets/page_005_3591dc03c89f.jpg", "answer": "assets/page_006_af51a078a610.jpg", "kind": "image"}, {"year": 2019, "number": 21, "page": 131, "clean": "assets/page_007_5b98c2135c24.jpg", "answer": "assets/page_008_f050989c7469.jpg", "kind": "image"}, {"year": 2019, "number": 24, "page": 131, "clean": "assets/page_007_5b98c2135c24.jpg", "answer": "assets/page_008_f050989c7469.jpg", "kind": "image"}, {"year": 2019, "number": 28, "page": 132, "clean": "assets/page_009_52e2c1658015.jpg", "answer": "assets/page_010_20363da342a9.jpg", "kind": "image"}, {"year": 2019, "number": 29, "page": 132, "clean": "assets/page_009_52e2c1658015.jpg", "answer": "assets/page_010_20363da342a9.jpg", "kind": "image"}, {"year": 2019, "number": 30, "page": 132, "clean": "assets/page_009_52e2c1658015.jpg", "answer": "assets/page_010_20363da342a9.jpg", "kind": "image"}, {"year": 2019, "number": 33, "page": 133, "clean": "assets/page_011_029d1b5a4694.jpg", "answer": "assets/page_012_da00ab37bb8b.jpg", "kind": "image"}, {"year": 2019, "number": 38, "page": 134, "clean": "assets/page_013_00438194aca1.jpg", "answer": "assets/page_014_553300c44ca8.jpg", "kind": "image"}, {"year": 2020, "number": 24, "page": 120, "clean": "assets/page_015_1f5fb00a1faa.jpg", "answer": "assets/page_016_7eca94ad57af.jpg", "kind": "image"}, {"year": 2020, "number": 25, "page": 121, "clean": "assets/page_017_bf96afbba46d.jpg", "answer": "assets/page_018_1965ca3b944b.jpg", "kind": "image"}, {"year": 2020, "number": 26, "page": 121, "clean": "assets/page_017_bf96afbba46d.jpg", "answer": "assets/page_018_1965ca3b944b.jpg", "kind": "image"}, {"year": 2020, "number": 27, "page": 121, "clean": "assets/page_017_bf96afbba46d.jpg", "answer": "assets/page_018_1965ca3b944b.jpg", "kind": "image"}, {"year": 2020, "number": 28, "page": 121, "clean": "assets/page_017_bf96afbba46d.jpg", "answer": "assets/page_018_1965ca3b944b.jpg", "kind": "image"}, {"year": 2020, "number": 29, "page": 121, "clean": "assets/page_017_bf96afbba46d.jpg", "answer": "assets/page_018_1965ca3b944b.jpg", "kind": "image"}, {"year": 2020, "number": 30, "page": 121, "clean": "assets/page_017_bf96afbba46d.jpg", "answer": "assets/page_018_1965ca3b944b.jpg", "kind": "image"}, {"year": 2021, "number": 3, "page": 109, "clean": "assets/page_019_b1c9f6c08038.jpg", "answer": "assets/page_020_756811e13a2c.jpg", "kind": "image"}, {"year": 2021, "number": 4, "page": 109, "clean": "assets/page_019_b1c9f6c08038.jpg", "answer": "assets/page_020_756811e13a2c.jpg", "kind": "image"}, {"year": 2021, "number": 5, "page": 110, "clean": "assets/page_021_6e08d12d9d92.jpg", "answer": "assets/page_022_6e65bc53c4e7.jpg", "kind": "image"}, {"year": 2021, "number": 7, "page": 110, "clean": "assets/page_021_6e08d12d9d92.jpg", "answer": "assets/page_022_6e65bc53c4e7.jpg", "kind": "image"}, {"year": 2021, "number": 10, "page": 111, "clean": "assets/page_023_5a983c25178d.jpg", "answer": "assets/page_024_aa434b9e5410.jpg", "kind": "image"}, {"year": 2021, "number": 11, "page": 112, "clean": "assets/page_025_c5ebbb9437ab.jpg", "answer": "assets/page_026_a575504406a6.jpg", "kind": "image"}, {"year": 2021, "number": 15, "page": 112, "clean": "assets/page_025_c5ebbb9437ab.jpg", "answer": "assets/page_026_a575504406a6.jpg", "kind": "image"}, {"year": 2021, "number": 16, "page": 113, "clean": "assets/page_027_c42c8731f937.jpg", "answer": "assets/page_028_b978a104d5b6.jpg", "kind": "image"}, {"year": 2021, "number": 17, "page": 113, "clean": "assets/page_027_c42c8731f937.jpg", "answer": "assets/page_028_b978a104d5b6.jpg", "kind": "image"}, {"year": 2021, "number": 18, "page": 113, "clean": "assets/page_027_c42c8731f937.jpg", "answer": "assets/page_028_b978a104d5b6.jpg", "kind": "image"}, {"year": 2021, "number": 23, "page": 114, "clean": "assets/page_029_31902e123c82.jpg", "answer": "assets/page_030_185b1b957bc8.jpg", "kind": "image"}, {"year": 2021, "number": 32, "page": 115, "clean": "assets/page_031_aa7b7d684e53.jpg", "answer": "assets/page_032_0e236d353b13.jpg", "kind": "image"}, {"year": 2022, "number": 8, "page": 104, "clean": "assets/page_033_b9691e8655b9.jpg", "answer": "assets/page_034_f39b51ac9a7f.jpg", "kind": "image"}, {"year": 2022, "number": 13, "page": 105, "clean": "assets/page_035_308e5614420e.jpg", "answer": "assets/page_036_de35f46f9a2e.jpg", "kind": "image"}, {"year": 2022, "number": 19, "page": 106, "clean": "assets/page_037_09435d22e9b4.jpg", "answer": "assets/page_038_ceaad12712ba.jpg", "kind": "image"}, {"year": 2022, "number": 20, "page": 106, "clean": "assets/page_037_09435d22e9b4.jpg", "answer": "assets/page_038_ceaad12712ba.jpg", "kind": "image"}, {"year": 2022, "number": 23, "page": 107, "clean": "assets/page_039_aa9ea63887a4.jpg", "answer": "assets/page_040_2e948429773c.jpg", "kind": "image"}, {"year": 2022, "number": 24, "page": 107, "clean": "assets/page_039_aa9ea63887a4.jpg", "answer": "assets/page_040_2e948429773c.jpg", "kind": "image"}, {"year": 2022, "number": 28, "page": 108, "clean": "assets/page_041_2b4147cbbddd.jpg", "answer": "assets/page_042_b461fffee787.jpg", "kind": "image"}, {"year": 2022, "number": 29, "page": 108, "clean": "assets/page_041_2b4147cbbddd.jpg", "answer": "assets/page_042_b461fffee787.jpg", "kind": "image"}, {"year": 2023, "number": 6, "page": 97, "clean": "assets/page_043_ea9cfa587f86.jpg", "answer": "assets/page_044_85e6466e6ea2.jpg", "kind": "image"}, {"year": 2023, "number": 8, "page": 97, "clean": "assets/page_043_ea9cfa587f86.jpg", "answer": "assets/page_044_85e6466e6ea2.jpg", "kind": "image"}, {"year": 2023, "number": 10, "page": 97, "clean": "assets/page_043_ea9cfa587f86.jpg", "answer": "assets/page_044_85e6466e6ea2.jpg", "kind": "image"}, {"year": 2023, "number": 12, "page": 98, "clean": "assets/page_045_fca41a0821ef.jpg", "answer": "assets/page_046_8a608ca2a49f.jpg", "kind": "image"}, {"year": 2023, "number": 13, "page": 98, "clean": "assets/page_045_fca41a0821ef.jpg", "answer": "assets/page_046_8a608ca2a49f.jpg", "kind": "image"}, {"year": 2023, "number": 14, "page": 98, "clean": "assets/page_045_fca41a0821ef.jpg", "answer": "assets/page_046_8a608ca2a49f.jpg", "kind": "image"}, {"year": 2023, "number": 18, "page": 99, "clean": "assets/page_047_37ce9713dfee.jpg", "answer": "assets/page_048_3f8c7812a361.jpg", "kind": "image"}, {"year": 2023, "number": 19, "page": 99, "clean": "assets/page_047_37ce9713dfee.jpg", "answer": "assets/page_048_3f8c7812a361.jpg", "kind": "image"}, {"year": 2023, "number": 22, "page": 100, "clean": "assets/page_049_fdea29e9a52b.jpg", "answer": "assets/page_050_d2070542b200.jpg", "kind": "image"}, {"year": 2023, "number": 23, "page": 100, "clean": "assets/page_049_fdea29e9a52b.jpg", "answer": "assets/page_050_d2070542b200.jpg", "kind": "image"}, {"year": 2023, "number": 25, "page": 100, "clean": "assets/page_049_fdea29e9a52b.jpg", "answer": "assets/page_050_d2070542b200.jpg", "kind": "image"}, {"year": 2023, "number": 26, "page": 101, "clean": "assets/page_051_1ba44a1c9281.jpg", "answer": "assets/page_052_50a055db5ec5.jpg", "kind": "image"}, {"year": 2023, "number": 29, "page": 101, "clean": "assets/page_051_1ba44a1c9281.jpg", "answer": "assets/page_052_50a055db5ec5.jpg", "kind": "image"}, {"year": 2024, "number": 1, "page": 89, "clean": "assets/page_053_f7f0a791717c.jpg", "answer": "assets/page_054_c00d70b388c4.jpg", "kind": "image"}, {"year": 2024, "number": 6, "page": 90, "clean": "assets/page_055_8b778a99587b.jpg", "answer": "assets/page_056_a03d6b3aa267.jpg", "kind": "image"}, {"year": 2024, "number": 7, "page": 90, "clean": "assets/page_055_8b778a99587b.jpg", "answer": "assets/page_056_a03d6b3aa267.jpg", "kind": "image"}, {"year": 2024, "number": 9, "page": 90, "clean": "assets/page_055_8b778a99587b.jpg", "answer": "assets/page_056_a03d6b3aa267.jpg", "kind": "image"}, {"year": 2024, "number": 14, "page": 91, "clean": "assets/page_057_62f3a49a3d06.jpg", "answer": "assets/page_058_5debcae353aa.jpg", "kind": "image"}, {"year": 2024, "number": 21, "page": 93, "clean": "assets/page_059_10a24bbf86fe.jpg", "answer": "assets/page_060_619e220a1920.jpg", "kind": "image"}, {"year": 2024, "number": 26, "page": 93, "clean": "assets/page_059_10a24bbf86fe.jpg", "answer": "assets/page_060_619e220a1920.jpg", "kind": "image"}, {"year": 2024, "number": 28, "page": 94, "clean": "assets/page_061_237e29a9764e.jpg", "answer": "assets/page_062_8abe440e06fe.jpg", "kind": "image"}, {"year": 2024, "number": 29, "page": 94, "clean": "assets/page_061_237e29a9764e.jpg", "answer": "assets/page_062_8abe440e06fe.jpg", "kind": "image"}, {"year": 2025, "number": 1, "page": 2, "kind": "pdf", "url": "https://www.jnto.go.jp/guide_his_2025.pdf", "correct": 2}, {"year": 2025, "number": 10, "page": 3, "kind": "pdf", "url": "https://www.jnto.go.jp/guide_his_2025.pdf", "correct": 3}, {"year": 2025, "number": 16, "page": 4, "kind": "pdf", "url": "https://www.jnto.go.jp/guide_his_2025.pdf", "correct": 4}, {"year": 2025, "number": 26, "page": 6, "kind": "pdf", "url": "https://www.jnto.go.jp/guide_his_2025.pdf", "correct": 2}, {"year": 2025, "number": 28, "page": 7, "kind": "pdf", "url": "https://www.jnto.go.jp/guide_his_2025.pdf", "correct": 2}];
+let pool=[...ALL],idx=0,selected=null;
+let completed=JSON.parse(localStorage.getItem('historyDrillDoneV2')||'{}');
+const $=s=>document.querySelector(s);
+const nums=['','①','②','③','④'];
+function setViewer(x,answer=false){
+ const v=$('#viewer');v.innerHTML='';
+ if(x.kind==='pdf'){
+   const o=document.createElement('object');
+   o.type='application/pdf';o.data=x.url+'#page='+x.page+'&view=FitH';
+   const a=document.createElement('a');a.href=x.url+'#page='+x.page;a.target='_blank';a.textContent='2025年度公式PDFを別タブで開く';
+   o.appendChild(a);v.appendChild(o);
+ }else{
+   const im=document.createElement('img');im.alt='問題ページ';im.src=answer?x.answer:x.clean;v.appendChild(im);
+ }
+}
+function renderList(){
+ const list=$('#list');list.innerHTML='';
+ pool.forEach((q,i)=>{const b=document.createElement('button');b.textContent=`${q.year}-${q.number}${completed[q.year+'-'+q.number]?' ✓':''}`;b.className=i===idx?'active':'';b.onclick=()=>{idx=i;selected=null;render()};list.appendChild(b)});
+}
+function render(){
+ if(!pool.length)return;const x=pool[idx];
+ $('#year').textContent=x.year+'年度';$('#num').textContent='解答番号 '+x.number;$('#page').textContent='ページ '+x.page;
+ $('#pos').textContent=(idx+1)+' / '+pool.length;$('#done').textContent=Object.keys(completed).length;
+ $('#picked').textContent=selected?nums[selected]:'未選択';$('#reveal').disabled=!selected;
+ $('#answerbox').classList.remove('show');$('#answerbox').innerHTML='';
+ document.querySelectorAll('.choice').forEach(b=>b.classList.toggle('selected',Number(b.dataset.v)===selected));
+ $('#bar').style.width=((idx+1)/pool.length*100)+'%';setViewer(x,false);renderList();
+}
+function filter(){const y=$('#yearFilter').value;pool=ALL.filter(x=>y==='all'||String(x.year)===y);idx=0;selected=null;render()}
+document.querySelectorAll('.choice').forEach(b=>b.onclick=()=>{selected=Number(b.dataset.v);render()});
+$('#reveal').onclick=()=>{
+ const x=pool[idx];let msg='';
+ if(x.kind==='pdf'){
+   msg=`<b>正答：${nums[x.correct]}</b><div class="notice">あなたの選択：${nums[selected]} ${selected===x.correct?'（正解）':'（不正解）'}</div>`;
+ }else{
+   setViewer(x,true);msg='<b>原資料の黄色い丸が正答です。</b><div class="notice">選択肢と照合してください。</div>';
+ }
+ $('#answerbox').innerHTML=msg;$('#answerbox').classList.add('show');
+ completed[x.year+'-'+x.number]=selected;localStorage.setItem('historyDrillDoneV2',JSON.stringify(completed));$('#done').textContent=Object.keys(completed).length;renderList();
+};
+$('#prev').onclick=()=>{idx=(idx-1+pool.length)%pool.length;selected=null;render()};
+$('#next').onclick=()=>{idx=(idx+1)%pool.length;selected=null;render()};
+$('#shuffle').onclick=()=>{pool.sort(()=>Math.random()-.5);idx=0;selected=null;render()};
+$('#reset').onclick=()=>{if(confirm('解答履歴をリセットしますか？')){completed={};localStorage.removeItem('historyDrillDoneV2');render()}};
+$('#yearFilter').onchange=filter;render();
+</script></body></html>
